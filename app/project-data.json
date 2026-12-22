@@ -1,0 +1,46 @@
+{
+  "projects": [
+    {
+      "name": "Atlas onboarding refresh",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "New welcome flow approved; usability sessions begin Thursday.",
+      "priority": "High"
+    },
+    {
+      "name": "Customer insights hub",
+      "owner": "Andre Lewis",
+      "status": "At risk",
+      "recentActivity": "Waiting on final data access before the reporting prototype can ship.",
+      "priority": "High"
+    },
+    {
+      "name": "Mobile checkout improvements",
+      "owner": "Priya Nair",
+      "status": "In review",
+      "recentActivity": "Updated payment screens are ready for a cross-functional review.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Sustainability impact report",
+      "owner": "Jonah Brooks",
+      "status": "On track",
+      "recentActivity": "Q3 metrics have been gathered and the first draft is underway.",
+      "priority": "Low"
+    },
+    {
+      "name": "Partner API rollout",
+      "owner": "Sofia Martinez",
+      "status": "On track",
+      "recentActivity": "Sandbox testing passed; partner documentation is the next milestone.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Design system foundations",
+      "owner": "Elliot Park",
+      "status": "In review",
+      "recentActivity": "Core form components are ready for accessibility sign-off.",
+      "priority": "Medium"
+    }
+  ]
+}

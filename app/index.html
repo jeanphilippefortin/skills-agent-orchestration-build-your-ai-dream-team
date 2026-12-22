@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f0">
+    <meta name="description" content="A calm, clear overview of your team's project progress.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer>
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+      function makeElement(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function slug(value) {
+        return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      function createProjectCard(project, index) {
+        const card = makeElement("article", "project-card");
+        const cardHeader = makeElement("div", "project-card__header");
+        const projectNumber = makeElement("span", "project-card__number", `PROJECT ${String(index + 1).padStart(2, "0")}`);
+        const priority = makeElement("span", `priority priority--${slug(project.priority)}`, project.priority);
+        priority.setAttribute("aria-label", `Priority: ${project.priority}`);
+        cardHeader.append(projectNumber, priority);
+
+        const title = makeElement("h3", "project-card__title", project.name);
+        const owner = makeElement("p", "project-card__owner");
+        const avatar = makeElement("span", "owner-avatar", project.owner.trim().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase());
+        avatar.setAttribute("aria-hidden", "true");
+        owner.append(avatar, makeElement("span", "", project.owner));
+
+        const activity = makeElement("div", "project-card__activity");
+        activity.append(
+          makeElement("span", "activity-label", "RECENT ACTIVITY"),
+          makeElement("p", "project-card__activity-text", project.recentActivity)
+        );
+
+        const footer = makeElement("div", "project-card__footer");
+        const status = makeElement("span", `status status--${slug(project.status)}`, project.status);
+        status.setAttribute("aria-label", `Status: ${project.status}`);
+        footer.append(status, makeElement("span", "project-card__arrow", "↗"));
+        footer.lastChild.setAttribute("aria-hidden", "true");
+
+        card.append(cardHeader, title, owner, activity, footer);
+        return card;
+      }
+
+      async function loadProjects() {
+        const grid = document.querySelector("#project-grid");
+        const feedback = document.querySelector("#data-feedback");
+        const total = document.querySelector("#project-total");
+        const attention = document.querySelector("#attention-total");
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) throw new Error(`The project data could not be loaded (HTTP ${response.status}).`);
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("The project data is invalid: expected a projects array.");
+          }
+          const invalidIndex = data.projects.findIndex((project) =>
+            !project || requiredFields.some((field) => typeof project[field] !== "string" || !project[field].trim())
+          );
+          if (invalidIndex !== -1) {
+            throw new Error(`The project data is invalid: project ${invalidIndex + 1} is missing a required field.`);
+          }
+
+          total.textContent = String(data.projects.length).padStart(2, "0");
+          attention.textContent = String(data.projects.filter((project) => slug(project.status) === "at-risk").length).padStart(2, "0");
+          if (data.projects.length === 0) {
+            grid.append(makeElement("p", "empty-state", "No projects yet. Your team's work will appear here."));
+          } else {
+            grid.append(...data.projects.map(createProjectCard));
+          }
+        } catch (error) {
+          feedback.textContent = `${error.message} Check that project-data.json is available and contains complete project records.`;
+          feedback.hidden = false;
+        } finally {
+          grid.setAttribute("aria-busy", "false");
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", loadProjects);
+    </script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Project Pulse home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>northstar<span class="brand__dot">.</span></span>
+        </a>
+        <div class="topbar__context">
+          <span class="context-dot" aria-hidden="true"></span>
+          <span>TEAM WORKSPACE</span>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="intro" aria-labelledby="page-title">
+          <div class="intro__copy">
+            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> THE BIG PICTURE, AT A GLANCE</p>
+            <h1 id="page-title">Project <span>Pulse</span></h1>
+            <p class="intro__description">A little clarity on what’s moving, who’s making it happen, and where to focus next.</p>
+          </div>
+          <div class="intro__ornament" aria-hidden="true">
+            <span class="orbit orbit--outer"></span>
+            <span class="orbit orbit--middle"></span>
+            <span class="orbit orbit--inner"></span>
+            <span class="orbit__center"></span>
+          </div>
+        </section>
+
+        <section class="overview" aria-label="Project overview">
+          <div class="overview__lead">
+            <p class="section-label">YOUR PORTFOLIO</p>
+            <h2>Work in motion</h2>
+          </div>
+          <div class="overview__stats">
+            <div class="stat">
+              <span class="stat__value" id="project-total">—</span>
+              <span class="stat__label">Projects</span>
+            </div>
+            <div class="stat stat--attention">
+              <span class="stat__value" id="attention-total">—</span>
+              <span class="stat__label">Need a closer look</span>
+            </div>
+          </div>
+        </section>
+
+        <p id="data-feedback" class="data-feedback" role="alert" hidden></p>
+        <section id="project-grid" class="project-grid" aria-label="Projects" aria-live="polite" aria-busy="true"></section>
+      </main>
+
+      <footer class="page-footer">
+        <span>GOOD WORK, MADE VISIBLE.</span>
+        <span>PROJECT PULSE <span aria-hidden="true">·</span> TEAM OVERVIEW</span>
+      </footer>
+    </div>
+  </body>
+</html>
